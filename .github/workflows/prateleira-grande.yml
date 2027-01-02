@@ -1,0 +1,23 @@
+name: prateleira-grande
+on:
+  workflow_dispatch:
+    inputs:
+      url: {required: true}
+      caminho: {required: true}
+      sha256: {required: true}
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p "$(dirname "${{ inputs.caminho }}")"
+          curl -fL "${{ inputs.url }}" -o "${{ inputs.caminho }}"
+          echo "${{ inputs.sha256 }}  ${{ inputs.caminho }}" | sha256sum -c -
+          git config user.name bruce
+          git config user.email bruce@mega.local
+          git add "${{ inputs.caminho }}"
+          git commit -m "prateleira: ${{ inputs.caminho }}"
+          git push
